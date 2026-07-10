@@ -9,6 +9,9 @@ import org.example.sensor.SensorIdentificacao;
 import org.example.sensor.SensorQrCode;
 import org.example.service.AutorizacaoService;
 
+/**
+ * Controlador responsavel por acionar sensores simulados e publicar eventos de acesso.
+ */
 public class ControladorAcesso {
     private final Gson gson = new Gson();
     private final SensorCartao sensorCartao = new SensorCartao();
@@ -16,23 +19,49 @@ public class ControladorAcesso {
     private final AutorizacaoService autorizacaoService;
     private final EventoPublisher publisher;
 
+    /**
+     * Cria o controlador com acesso ao cadastro de usuarios e ao publisher MQTT.
+     *
+     * @param autorizacaoService servico usado para resolver o nome do usuario
+     * @param publisher publisher usado para enviar o JSON ao broker MQTT
+     */
     public ControladorAcesso(AutorizacaoService autorizacaoService, EventoPublisher publisher) {
         this.autorizacaoService = autorizacaoService;
         this.publisher = publisher;
     }
 
+    /**
+     * Simula uma entrada usando leitor de cartao.
+     *
+     * @param usuarioId identificador informado no menu
+     */
     public void simularEntradaCartao(String usuarioId) {
         simularEvento(sensorCartao, usuarioId, "ENTRADA");
     }
 
+    /**
+     * Simula uma saida usando leitor de cartao.
+     *
+     * @param usuarioId identificador informado no menu
+     */
     public void simularSaidaCartao(String usuarioId) {
         simularEvento(sensorCartao, usuarioId, "SAIDA");
     }
 
+    /**
+     * Simula uma entrada usando leitor de QR Code.
+     *
+     * @param usuarioId identificador informado no menu
+     */
     public void simularEntradaQrCode(String usuarioId) {
         simularEvento(sensorQrCode, usuarioId, "ENTRADA");
     }
 
+    /**
+     * Simula uma saida usando leitor de QR Code.
+     *
+     * @param usuarioId identificador informado no menu
+     */
     public void simularSaidaQrCode(String usuarioId) {
         simularEvento(sensorQrCode, usuarioId, "SAIDA");
     }

@@ -12,16 +12,27 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Subscriber que consome eventos autorizados e atualiza os registros de permanencia.
+ */
 public class PermanenciaSubscriber {
     private final Gson gson = new Gson();
     private Mqtt5AsyncClient cliente;
     private final PermanenciaService permanenciaService;
     private volatile boolean conectado;
 
+    /**
+     * Cria o subscriber de permanencia.
+     *
+     * @param permanenciaService servico que registra entrada, saida e duracao
+     */
     public PermanenciaSubscriber(PermanenciaService permanenciaService) {
         this.permanenciaService = permanenciaService;
     }
 
+    /**
+     * Conecta ao broker e se inscreve no topico de eventos de permanencia.
+     */
     public void iniciar() {
         if (MqttConfig.possuiPlaceholders()) {
             System.out.println("[MQTT] Subscriber de permanencia nao iniciado porque MqttConfig.java esta com placeholders.");
@@ -60,6 +71,11 @@ public class PermanenciaSubscriber {
         }
     }
 
+    /**
+     * Encerra a conexao MQTT deste subscriber.
+     *
+     * @return futuro concluido apos a desconexao
+     */
     public CompletableFuture<Void> encerrar() {
         if (!conectado) {
             return CompletableFuture.completedFuture(null);

@@ -14,6 +14,9 @@ import org.example.service.RelatorioService;
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * Interface de terminal usada para controlar a simulacao.
+ */
 public class MenuConsole {
     private static final long DELAY_PROCESSAMENTO_MQTT_MS = 2500;
 
@@ -25,6 +28,17 @@ public class MenuConsole {
     private final EventoPublisher publisher;
     private final PortaAutomatica porta;
 
+    /**
+     * Cria o menu com as dependencias necessarias para acionar sensores,
+     * porta, relatorio e publicacoes MQTT.
+     *
+     * @param controladorAcesso controlador dos eventos de entrada e saida
+     * @param autorizacaoService servico de usuarios autorizados
+     * @param permanenciaService servico de usuarios dentro do ambiente
+     * @param relatorioService servico de relatorio
+     * @param publisher publisher MQTT para comandos manuais
+     * @param porta atuador usado como fallback local
+     */
     public MenuConsole(
             ControladorAcesso controladorAcesso,
             AutorizacaoService autorizacaoService,
@@ -41,6 +55,9 @@ public class MenuConsole {
         this.porta = porta;
     }
 
+    /**
+     * Exibe o menu ate que o usuario escolha a opcao de encerramento.
+     */
     public void iniciar() {
         int opcao;
 

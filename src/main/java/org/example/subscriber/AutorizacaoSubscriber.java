@@ -15,6 +15,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Subscriber que consome eventos dos sensores e decide se o acesso sera permitido.
+ */
 public class AutorizacaoSubscriber {
     private final Gson gson = new Gson();
     private Mqtt5AsyncClient cliente;
@@ -22,11 +25,20 @@ public class AutorizacaoSubscriber {
     private final EventoPublisher publisher;
     private volatile boolean conectado;
 
+    /**
+     * Cria o subscriber de autorizacao.
+     *
+     * @param autorizacaoService servico que valida usuarios e regras de acesso
+     * @param publisher publisher usado para responder e comandar a porta
+     */
     public AutorizacaoSubscriber(AutorizacaoService autorizacaoService, EventoPublisher publisher) {
         this.autorizacaoService = autorizacaoService;
         this.publisher = publisher;
     }
 
+    /**
+     * Conecta ao broker e se inscreve no topico de eventos dos sensores.
+     */
     public void iniciar() {
         if (MqttConfig.possuiPlaceholders()) {
             System.out.println("[MQTT] Subscriber de autorizacao nao iniciado porque MqttConfig.java esta com placeholders.");
@@ -86,6 +98,11 @@ public class AutorizacaoSubscriber {
         }
     }
 
+    /**
+     * Encerra a conexao MQTT deste subscriber.
+     *
+     * @return futuro concluido apos a desconexao
+     */
     public CompletableFuture<Void> encerrar() {
         if (!conectado) {
             return CompletableFuture.completedFuture(null);

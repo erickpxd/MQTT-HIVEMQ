@@ -10,10 +10,19 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Servico de autorizacao com cadastro de usuarios mantido em memoria.
+ */
 public class AutorizacaoService {
     private final Map<String, Usuario> usuarios = new LinkedHashMap<>();
     private final PermanenciaService permanenciaService;
 
+    /**
+     * Cria o servico usando a permanencia para impedir entradas duplicadas
+     * e saidas sem entrada registrada.
+     *
+     * @param permanenciaService servico de permanencia em memoria
+     */
     public AutorizacaoService(PermanenciaService permanenciaService) {
         this.permanenciaService = permanenciaService;
         cadastrarUsuariosPadrao();
@@ -26,6 +35,12 @@ public class AutorizacaoService {
         usuarios.put("USR999", new Usuario("USR999", "Usuario Desconhecido", false));
     }
 
+    /**
+     * Avalia se um evento de entrada ou saida pode ser autorizado.
+     *
+     * @param evento evento recebido via MQTT
+     * @return resultado contendo status, mensagem e nome do usuario
+     */
     public ResultadoAutorizacao avaliar(EventoAcesso evento) {
         Optional<Usuario> usuarioEncontrado = buscarUsuario(evento.getUsuarioId());
 
@@ -51,18 +66,40 @@ public class AutorizacaoService {
         return ResultadoAutorizacao.autorizado("Usuario " + usuario.getNome() + " autorizado.", usuario.getNome());
     }
 
+    /**
+     * Busca um usuario pelo identificador.
+     *
+     * @param usuarioId identificador informado pelo sensor
+     * @return usuario encontrado ou vazio
+     */
     public Optional<Usuario> buscarUsuario(String usuarioId) {
         return Optional.ofNullable(usuarios.get(usuarioId));
     }
 
+    /**
+     * Resolve o nome usado no evento antes da publicacao MQTT.
+     *
+     * @param usuarioId identificador informado no menu
+     * @return nome cadastrado ou Usuario Desconhecido
+     */
     public String nomeParaEvento(String usuarioId) {
         return buscarUsuario(usuarioId).map(Usuario::getNome).orElse("Usuario Desconhecido");
     }
 
+    /**
+     * Lista todos os usuarios cadastrados na simulacao.
+     *
+     * @return colecao com todos os usuarios cadastrados
+     */
     public Collection<Usuario> listarUsuarios() {
         return usuarios.values();
     }
 
+    /**
+     * Lista os identificadores que possuem acesso autorizado.
+     *
+     * @return conjunto com os identificadores autorizados
+     */
     public Set<String> idsAutorizados() {
         return usuarios.values()
                 .stream()
@@ -71,6 +108,9 @@ public class AutorizacaoService {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * Resultado da avaliacao de autorizacao.
+     */
     public static class ResultadoAutorizacao {
         private final boolean autorizado;
         private final String mensagem;
@@ -82,22 +122,51 @@ public class AutorizacaoService {
             this.nomeUsuario = nomeUsuario;
         }
 
+        /**
+         * Cria um resultado autorizado.
+         *
+         * @param mensagem mensagem explicativa
+         * @param nomeUsuario nome do usuario autorizado
+         * @return resultado autorizado
+         */
         public static ResultadoAutorizacao autorizado(String mensagem, String nomeUsuario) {
             return new ResultadoAutorizacao(true, mensagem, nomeUsuario);
         }
 
+        /**
+         * Cria um resultado negado.
+         *
+         * @param mensagem mensagem explicativa
+         * @param nomeUsuario nome do usuario avaliado
+         * @return resultado negado
+         */
         public static ResultadoAutorizacao negado(String mensagem, String nomeUsuario) {
             return new ResultadoAutorizacao(false, mensagem, nomeUsuario);
         }
 
+        /**
+         * Verifica se a avaliacao permitiu o acesso.
+         *
+         * @return {@code true} quando o acesso foi autorizado
+         */
         public boolean isAutorizado() {
             return autorizado;
         }
 
+        /**
+         * Retorna a mensagem explicativa da avaliacao.
+         *
+         * @return mensagem de autorizacao
+         */
         public String getMensagem() {
             return mensagem;
         }
 
+        /**
+         * Retorna o nome associado ao usuario avaliado.
+         *
+         * @return nome do usuario avaliado
+         */
         public String getNomeUsuario() {
             return nomeUsuario;
         }

@@ -16,6 +16,9 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Subscriber que recebe comandos MQTT e aciona a porta automatica.
+ */
 public class PortaSubscriber {
     private final Gson gson = new Gson();
     private Mqtt5AsyncClient cliente;
@@ -23,11 +26,20 @@ public class PortaSubscriber {
     private final EventoPublisher publisher;
     private volatile boolean conectado;
 
+    /**
+     * Cria o subscriber responsavel pelo atuador da porta.
+     *
+     * @param porta atuador simulado
+     * @param publisher publisher usado para enviar status da porta
+     */
     public PortaSubscriber(PortaAutomatica porta, EventoPublisher publisher) {
         this.porta = porta;
         this.publisher = publisher;
     }
 
+    /**
+     * Conecta ao broker e se inscreve no topico de comandos da porta.
+     */
     public void iniciar() {
         if (MqttConfig.possuiPlaceholders()) {
             System.out.println("[MQTT] Subscriber da porta nao iniciado porque MqttConfig.java esta com placeholders.");
@@ -102,6 +114,11 @@ public class PortaSubscriber {
         publisher.publicarObjeto(MqttConfig.TOPICO_PORTA_STATUS, status);
     }
 
+    /**
+     * Encerra a conexao MQTT deste subscriber.
+     *
+     * @return futuro concluido apos a desconexao
+     */
     public CompletableFuture<Void> encerrar() {
         if (!conectado) {
             return CompletableFuture.completedFuture(null);
