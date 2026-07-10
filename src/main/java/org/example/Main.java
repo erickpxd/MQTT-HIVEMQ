@@ -1,17 +1,54 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import org.example.actuator.PortaAutomatica;
+import org.example.controller.ControladorAcesso;
+import org.example.menu.MenuConsole;
+import org.example.publisher.EventoPublisher;
+import org.example.service.AutorizacaoService;
+import org.example.service.PermanenciaService;
+import org.example.service.RelatorioService;
+import org.example.subscriber.AutorizacaoSubscriber;
+import org.example.subscriber.PermanenciaSubscriber;
+import org.example.subscriber.PortaSubscriber;
+
+import java.util.concurrent.CompletableFuture;
+
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        PermanenciaService permanenciaService = new PermanenciaService();
+        AutorizacaoService autorizacaoService = new AutorizacaoService(permanenciaService);
+        RelatorioService relatorioService = new RelatorioService(permanenciaService);
+        PortaAutomatica porta = new PortaAutomatica();
+        EventoPublisher publisher = new EventoPublisher();
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+        AutorizacaoSubscriber autorizacaoSubscriber = new AutorizacaoSubscriber(autorizacaoService, publisher);
+        PermanenciaSubscriber permanenciaSubscriber = new PermanenciaSubscriber(permanenciaService);
+        PortaSubscriber portaSubscriber = new PortaSubscriber(porta, publisher);
+
+        ControladorAcesso controladorAcesso = new ControladorAcesso(autorizacaoService, publisher);
+        MenuConsole menu = new MenuConsole(
+                controladorAcesso,
+                autorizacaoService,
+                permanenciaService,
+                relatorioService,
+                publisher,
+                porta
+        );
+
+        try {
+            publisher.iniciar();
+            autorizacaoSubscriber.iniciar();
+            permanenciaSubscriber.iniciar();
+            portaSubscriber.iniciar();
+
+            menu.iniciar();
+        } finally {
+            CompletableFuture.allOf(
+                    autorizacaoSubscriber.encerrar(),
+                    permanenciaSubscriber.encerrar(),
+                    portaSubscriber.encerrar(),
+                    publisher.encerrar()
+            ).join();
         }
     }
 }
