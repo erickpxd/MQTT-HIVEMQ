@@ -192,3 +192,19 @@ src/main/java/org/example
 - Entradas duplicadas são bloqueadas.
 - Saídas sem entrada registrada são tratadas com mensagem amigável.
 - O relatório mostra entrada, saída, tempo total de permanência e situação atual.
+
+## Conclusao
+
+Com o desenvolvimento deste projeto, foi possivel compreender de forma pratica como os conceitos de Internet das Coisas podem ser aplicados em um sistema realista de controle de acesso, como uma porta automatica de academia.
+
+Durante a implementacao, aprendemos que sensores, atuadores e sistemas de processamento podem se comunicar de forma desacoplada usando o protocolo MQTT. O sensor nao precisa conhecer diretamente quem vai autorizar o acesso ou abrir a porta; ele apenas publica uma mensagem em um topico. A partir disso, os subscribers recebem os dados, processam as regras do sistema e executam as acoes necessarias.
+
+Tambem foi possivel entender melhor o papel do broker MQTT, como HiveMQ ou Mosquitto. Ele funciona como intermediario entre quem publica e quem consome mensagens, permitindo que diferentes partes do sistema trabalhem de forma independente. Esse modelo facilita a organizacao de sistemas IoT, pois cada componente possui uma responsabilidade clara.
+
+Outro aprendizado importante foi o uso de JSON para transportar dados entre os componentes. O projeto mostrou como transformar objetos Java em JSON antes da publicacao e como converter o JSON novamente em objetos Java nos subscribers. Isso torna a comunicacao mais padronizada e facilita a integracao com outros sistemas.
+
+O projeto tambem reforcou conceitos de programacao orientada a objetos em Java, como separacao de responsabilidades, encapsulamento e organizacao em pacotes. Cada classe ficou responsavel por uma parte da simulacao: sensores, controlador, publisher, subscribers, atuador, servicos e menu.
+
+Por fim, a atividade mostrou que nem todo sistema precisa de banco de dados para simular um fluxo completo. Para esta proposta academica, estruturas em memoria como `Map`, `List` e `Set` foram suficientes para armazenar usuarios autorizados, controlar quem esta dentro do ambiente e gerar o relatorio de permanencia.
+
+Assim, o projeto permitiu aprender na pratica como construir uma aplicacao IoT simples, organizada e funcional, integrando Java, Maven, MQTT, HiveMQ, JSON e execucao via terminal.
